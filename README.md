@@ -13,7 +13,7 @@ A LaTeX template for course notes following UofG branding, built on
 
 ## Building
 
-Needs pdfLaTeX, biber and a recent TeX distribution (TeX Live 2025 or later).
+Needs pdfLaTeX and BibTeX. Tested with TeX Live 2025.
 
 On Overleaf, upload the project, set the compiler to pdfLaTeX and the main document
 to `main.tex`. For the solutions, switch the main document to `solutions.tex`.
@@ -41,7 +41,7 @@ Write a chapter, e.g. `chapters/01-intro.tex`:
 ```latex
 \chapter{Introduction}\label{ch:intro}
 
-It was the best of times it was the worst of times \sidecite{key}.
+It was the best of times it was the worst of times \sidecite{shannon1948}.
 
 \begin{keyresult}
   $e = mc^2$
