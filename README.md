@@ -1,8 +1,8 @@
 # UofG Lecture Notes Template
 
 A LaTeX template for course notes following UofG branding, built on
-[kaobook](https://github.com/fmarotta/kaobook). `main.tex` builds the notes and
-`solutions.tex` builds the tutor solutions to the end-of-chapter problems.
+[kaobook](https://github.com/fmarotta/kaobook). `main.tex` builds notes and
+`solutions.tex` builds tutor solutions to the end-of-chapter problems.
 
 <p>
   <img src="docs/title-page.png" width="45%" alt="Title page">
