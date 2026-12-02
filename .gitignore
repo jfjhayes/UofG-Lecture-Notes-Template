@@ -1,0 +1,19 @@
+# Local build output (Tectonic: --outdir build)
+build/
+
+# LaTeX by-products, if built in place
+*.aux
+*.log
+*.blg
+*.bbl
+*.bcf
+*.run.xml
+*.out
+*.toc
+*.sol
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.xdv
+*.pdf
+!figures/**/*.pdf

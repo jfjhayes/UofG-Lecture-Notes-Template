@@ -1,0 +1,60 @@
+%% Tutor solutions to the end-of-chapter problems. Not for students.
+%% You never need to edit this file: the problems and solutions are written in
+%% the chapters, and main.tex copies them to main.sol when it compiles.
+%% This file reads main.sol, and main.aux for the page and equation numbers.
+%%   Overleaf: Menu > Main document > solutions.tex, then Recompile. latexmkrc
+%%             compiles main.tex first if it needs to. Switch back afterwards.
+%%   Locally:  compile main.tex first (see README.md).
+\RequirePackage{xr-hyper}   % must precede hyperref, which kaobook loads
+\documentclass[
+  a4paper,
+  fontsize=10pt,
+  twoside=false,
+  numbers=noenddot,
+  fontmethod=tex,
+]{kaobook}
+
+\usepackage{course}         % course details, style and symbols (tex/course.sty)
+% Captions stored in main.aux are expanded when xr reads them, so siunitx unit
+% macros used in captions need a meaning outside \SI here.
+\providecommand{\micro}{\textmu}
+\providecommand{\percent}{\%}
+\providecommand{\degree}{\textdegree}
+\providecommand{\milli}{m}
+\providecommand{\kilo}{k}
+\providecommand{\metre}{m}
+\providecommand{\second}{s}
+% Where the notes' compiled files are: build/ for the local Tectonic build, the
+% project folder on Overleaf. The \typeout lines tell latexmkrc (and so
+% Overleaf) that this file depends on main.tex, so it compiles the notes first.
+\IfFileExists{build/main.sol}{\def\notesdir{build/}}{\def\notesdir{}}
+\makeatletter
+\typeout{(main.tex)}\@addtofilelist{main.tex}
+\typeout{(\notesdir main.aux)}\@addtofilelist{\notesdir main.aux}
+\makeatother
+\externaldocument{\notesdir main}[main.pdf]   % links open the notes, next to this PDF
+
+\renewcommand{\notesstatus}{tutor solutions, not for distribution to students}
+
+\begin{document}
+\pagelayout{wide}
+
+\begin{center}
+  {\color{accent}\LARGE\bfseries \theshortcoursetitle}\\[4pt]
+  {\Large Solutions to the end-of-chapter problems}\\[8pt]
+  {\small \thecoursecode\ \textperiodcentered\ Session \thesession\ \textperiodcentered\
+   \notesversion\ \textperiodcentered\ tutor copy}
+\end{center}
+
+\noindent Problems are numbered as in the notes. Short answers are also listed in
+\cref{app:answers} of the notes; references to equations, figures and pages are to
+the notes and link to \texttt{main.pdf}.
+
+\IfFileExists{\notesdir main.sol}
+  {\input{\notesdir main.sol}}
+  {\PackageError{solutions}{main.sol not found}
+     {Compile main.tex first (see the top of this file).}}
+
+\printbibliography[heading=bibintoc, title={References}]
+
+\end{document}

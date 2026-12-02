@@ -1,0 +1,125 @@
+% !TEX root = ../main.tex
+%======================================================================
+% Chapter 1  An example chapter
+% Every command in the template is used once below, with a comment saying
+% what it does. Copy this file to start a new chapter, and add it to main.tex
+% with \include{chapters/02-...}.
+%======================================================================
+\setchapterpreamble[u]{\margintoc}   % small table of contents in the margin
+\chapter{An example chapter}
+\label{ch:example}                   % labels: ch: sec: eq: fig: tab: we: p:
+
+This chapter shows the parts of the template in use, with a first-order low-pass filter as the subject. Its opening paragraph says what the chapter is about and why it matters.
+
+% Learning outcomes: a list of \item's, no itemize needed
+\begin{outcomes}
+  \item derive the time constant of a first-order RC filter;
+  \item find its cut-off frequency and use it to choose component values.
+\end{outcomes}
+
+%======================================================================
+\section{The RC low-pass filter}
+\label{sec:ex-rc}
+
+% A margin figure is safest straight after a \section or \subsection heading
+\begin{marginfigure}
+  \begin{tikzpicture}[x=9mm, y=9mm, line width=0.6pt]
+    \draw (0,0) -- (0,1) -- (0.4,1);
+    \draw (0.4,0.85) rectangle (1.4,1.15);           % resistor
+    \node[above] at (0.9,1.15) {$R$};
+    \draw (1.4,1) -- (2.4,1);
+    \draw (1.9,1) -- (1.9,0.58) (1.6,0.58) -- (2.2,0.58)
+          (1.6,0.42) -- (2.2,0.42) (1.9,0.42) -- (1.9,0); % capacitor
+    \node[right] at (2.2,0.5) {$C$};
+    \draw (0,0) -- (2.4,0);
+    \node[left] at (0,0.5) {$v_\mathrm{in}$};
+    \node[right] at (2.4,1) {$v_\mathrm{out}$};
+  \end{tikzpicture}
+  \caption{A first-order RC low-pass filter.}
+  \label{fig:ex-rc}
+\end{marginfigure}
+
+The filter of \cref{fig:ex-rc} passes slow signals and attenuates fast ones. Writing the current through the capacitor as $C\,\dd v_\mathrm{out}/\dd t$ gives a first-order differential equation \parencite[ch.~1]{horowitz2015},
+% Next to a margin figure, cite in the text with \parencite: a \sidecite here
+% would print on top of the figure.
+\begin{equation}
+  RC\,\frac{\dd v_\mathrm{out}}{\dd t} + v_\mathrm{out} = v_\mathrm{in},
+  \label{eq:ex-ode}
+\end{equation}
+whose step response rises as $1 - \e^{-t/\tc}$, with time constant $\tc = RC$. The response to a sine wave falls with frequency, and the frequency at which the output power has fallen to half is the cut-off frequency.
+
+% Key result: a boxed equation students should know. [ ] is the subtitle.
+\begin{keyresult}[cut-off frequency]
+\begin{equation}
+  \fc = \frac{1}{2\pi RC}.
+  \label{eq:ex-fc}
+\end{equation}
+\end{keyresult}
+
+At $\fc$ the output is \SI{3}{dB} below the input, and well above $\fc$ it falls by \SI{20}{dB} for every factor of ten in frequency.\sidecite[][ch.~1]{horowitz2015}
+% \sidecite[shift][page]{key}: reference in the margin (leave the first [ ] empty)
+
+% Worked example: [label=...] then {title}; \solutionpart starts the solution
+\begin{workedexample}[label=we:ex-design]{Choosing the components}
+A sensor signal must be smoothed with a cut-off of \SI{10}{Hz}. The capacitor is \SI{1}{\micro F}. Find $R$.
+\solutionpart
+From \cref{eq:ex-fc}, $R = 1/(2\pi \fc C) = 1/(2\pi \times 10 \times 10^{-6}) = \SI{15.9}{k\ohm}$.
+\end{workedexample}
+
+The same equation describes any first-order system: a thermometer settling to a new temperature, or a tank filling through a pipe.\marginterm{First-order system}{One described by a first-order differential equation, such as \cref{eq:ex-ode}. Its step response is a single exponential.}
+% \marginterm{Heading}{text}: a short definition in the margin
+
+\begin{pitfall}[hertz and radians per second]
+The cut-off is $\fc = 1/(2\pi RC)$ in hertz, or $\omega_\mathrm{c} = 1/RC$ in radians per second. Mixing the two is out by a factor of $2\pi$.
+\end{pitfall}
+
+Practical values of $R$ and $C$ give cut-off frequencies from a fraction of a hertz to many megahertz.\quickcheck{What is the cut-off frequency for $R = \SI{1}{k\ohm}$ and $C = \SI{1}{\micro F}$?}{$1/(2\pi \times 10^{-3}) = \SI{159}{Hz}$.}
+% \quickcheck{question}{answer}: the answer is printed upside down
+
+\begin{inpractice}[anti-aliasing]
+A filter like this often sits in front of an analogue-to-digital converter, to remove frequencies above half the sampling rate before they alias \parencite{shannon1948}.
+\end{inpractice}
+% Inside boxes, captions and margin notes cite with \parencite or \textcite.
+
+Long before electronic filters, the same resistance and capacitance limited how fast signals could be sent along submarine telegraph cables.\historynote{William Thomson, later Lord Kelvin, analysed signalling on submarine telegraph cables in 1855 by treating the cable as resistance and capacitance spread along its length.}
+% \historynote{...}: a "History" note in the margin. All margin notes take an
+% optional vertical shift first, e.g. \historynote[-1cm]{...} moves it up 1 cm.
+
+A main-text figure works the same way as a margin figure, with \verb|figure| in place of \verb|marginfigure|; \cref{fig:ex-logo} is one. Photographs and plots are found by file name alone from \texttt{figures/photos/} and \texttt{figures/generated/}.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.4\linewidth]{UoG_colour}
+  \caption{A figure in the main text. The caption sits in the margin beside it. A photograph's caption ends with its credit, e.g.\ \emph{Photograph: NASA. Public domain.}}
+  \label{fig:ex-logo}
+\end{figure}
+
+Component values in real circuits are not exact.\checkref{tolerance figures from a datasheet}
+% \checkref{...}: a pink [check: ...] marker for anything still to be verified
+
+%======================================================================
+\addsec{Summary}
+\begin{chaptersummary}
+  \item An RC filter has time constant $\tc = RC$ and cut-off frequency $\fc = 1/(2\pi RC)$.
+  \item Give cut-off frequencies in hertz unless radians per second are stated.
+\end{chaptersummary}
+
+%======================================================================
+\addsec{Problems}
+% [1], [2] or [3]: the difficulty, printed as dots. The solution after each
+% problem goes only into the tutor solutions (solutions.tex), never the notes.
+% The short answer goes in appendices/answers.tex.
+
+\begin{problem}[1]\label{p:ex-fc}
+Find the cut-off frequency of an RC filter with $R = \SI{10}{k\ohm}$ and $C = \SI{100}{nF}$.
+\end{problem}
+\begin{solution}
+$\fc = 1/(2\pi \times 10^4 \times 10^{-7}) = \SI{159}{Hz}$.
+\end{solution}
+
+\begin{problem}[2]\label{p:ex-rise}
+How long does the filter of \cref{p:ex-fc} take to rise from 10\% to 90\% of a step? (See \cref{eq:ex-ode}.)
+\end{problem}
+\begin{solution}
+The response is $1 - \e^{-t/\tc}$, so $t_{90} - t_{10} = \tc \ln 9 = 2.20\,\tc = \SI{2.20}{ms}$ for $\tc = \SI{1}{ms}$.
+\end{solution}

@@ -1,0 +1,433 @@
+%% uofgnotes.sty -- University of Glasgow lecture-notes style, built on kaobook.
+%% Colours follow the University of Glasgow Brand Toolkit (2026):
+%% University Blue as the primary colour, with one or two secondary colours.
+%%
+%% Nothing in this file is specific to one course: course details, the
+%% bibliography files and the symbol macros go in tex/course.sty.
+%% How to USE the commands defined here (with copy-and-paste examples): EDITING.md.
+%% Sections, in order: packages; dates; course details and title page; colours;
+%% headings and chapter band; margin figures; draft footer; boxes; citations;
+%% margin notes; problems and solutions; \checkref.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{uofgnotes}[2026/11/30 University of Glasgow lecture notes]
+
+%----------------------------------------------------------------------
+% Packages (the whole preamble shared by main.tex and solutions.tex)
+%----------------------------------------------------------------------
+\RequirePackage[british]{babel}
+\RequirePackage{csquotes}   % British quotation marks in the bibliography (and \enquote)
+\RequirePackage[
+  backend=bibtex,       % no biber needed (Tectonic and Overleaf both run BibTeX)
+  style=authoryear-comp,
+  sorting=nyt,          % alphabetical bibliography
+  maxcitenames=2,
+  uniquename=false,
+  uniquelist=false,
+]{kaobiblio}
+
+% kaobook's kaotheorems package is not loaded: the notes use no theorem
+% environments, and it fails with the current thmtools (TeX Live 2023 on).
+% Keep its one workaround: the newpx fonts and amsthm (needed by cleveref)
+% both define \openbox.
+\let\openbox\relax
+\RequirePackage{amsthm}
+\RequirePackage{mathtools}
+\let\refeq\relax        % mathtools and kaorefs both define \refeq; keep kaorefs' version
+\RequirePackage{kaorefs}
+\RequirePackage{bm}
+\RequirePackage{siunitx}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{environ}
+\RequirePackage{eso-pic}
+\RequirePackage{xspace}
+\RequirePackage{mparhack}  % put each \marginpar in the correct margin at page breaks (two runs)
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathmorphing,decorations.markings,decorations.pathreplacing,patterns,shapes.geometric}
+\graphicspath{{figures/generated/}{figures/photos/}}
+
+\sisetup{
+  exponent-product = \times,
+  range-phrase     = \text{--},
+  range-units      = single,
+  list-final-separator = { and },
+  per-mode         = power,
+}
+\DeclareSIUnit{\dBsm}{dBsm}
+\DeclareSIUnit{\dBW}{dBW}
+\DeclareSIUnit{\dBm}{dBm}
+\DeclareSIUnit{\nmi}{nmi}
+
+% Date as "25 November 2026" (babel's British \today adds an ordinal suffix)
+\newcommand{\notesdate}{\number\day\space\ifcase\month\or January\or February\or March\or April\or May\or June\or July\or August\or September\or October\or November\or December\fi\space\number\year}
+\newcommand{\notesversion}{Draft of \notesdate}
+
+%----------------------------------------------------------------------
+% Course details. Set these in tex/course.sty (see the template there):
+%   \coursecode{ENG1234}
+%   \coursetitle[one-line version]{Title, with \\ where the title page should break}
+%   \documenttype{Lecture notes}            (default: Lecture notes)
+%   \session{2026--27}
+%   \lecturer[email]{Name}                  (the email is optional)
+%   \affiliation{Group\\School, University of Glasgow}
+%   \footertext{...}                        (default: code and one-line title)
+% They are used by the title page (\uofgtitlepage), the footer on every page,
+% the PDF's metadata and the heading of the tutor solutions.
+%----------------------------------------------------------------------
+\newcommand{\thecoursecode}{Course code}
+\newcommand{\thecoursetitle}{Course title}
+\newcommand{\theshortcoursetitle}{Course title}
+\newcommand{\thedocumenttype}{Lecture notes}
+\newcommand{\thesession}{}
+\newcommand{\thelecturer}{}
+\newcommand{\thelectureremail}{}
+\newcommand{\theaffiliation}{}
+\newcommand{\uofg@footer}{\thecoursecode\ \theshortcoursetitle}
+
+\newcommand{\coursecode}[1]{\renewcommand{\thecoursecode}{#1}}
+\newcommand{\coursetitle}[2][]{%
+  \renewcommand{\thecoursetitle}{#2}%
+  \ifblank{#1}{\renewcommand{\theshortcoursetitle}{#2}\title{#2}}
+                {\renewcommand{\theshortcoursetitle}{#1}\title{#1}}}
+\newcommand{\documenttype}[1]{\renewcommand{\thedocumenttype}{#1}}
+\newcommand{\session}[1]{\renewcommand{\thesession}{#1}}
+\newcommand{\lecturer}[2][]{%
+  \renewcommand{\thelecturer}{#2}\renewcommand{\thelectureremail}{#1}\author{#2}}
+\newcommand{\affiliation}[1]{\renewcommand{\theaffiliation}{#1}}
+\newcommand{\footertext}[1]{\renewcommand{\uofg@footer}{#1}}
+
+% Title page: logo on white above, University Blue block below. Put
+% \uofgtitlepage straight after \frontmatter. The logo is figures/photos/UoG_colour.png.
+\newcommand{\uofgtitlepage}{%
+  \begin{titlepage}
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[UofGBlue] (current page.south west) rectangle ([yshift=-0.52\paperheight]current page.north east);
+    \fill[UofGLightBlue] ([yshift=-0.52\paperheight]current page.north west) rectangle ([yshift=-0.52\paperheight-1.2mm]current page.north east);
+    \node[anchor=north west, inner sep=0pt] at ([xshift=22mm, yshift=-22mm]current page.north west)
+      {\includegraphics[height=17mm]{UoG_colour}};
+    \node[anchor=north west, text=UofGBlue, font=\sffamily\bfseries\large]
+      at ([xshift=22mm, yshift=-0.38\paperheight]current page.north west) {\thecoursecode};
+    \node[anchor=north west, text=white, text width=0.72\paperwidth, align=left]
+      at ([xshift=22mm, yshift=-0.56\paperheight]current page.north west)
+      {\fontsize{30}{34}\selectfont\bfseries\thecoursetitle};
+    \node[anchor=north west, text=UofGLightBlue, font=\Large]
+      at ([xshift=22mm, yshift=-0.70\paperheight]current page.north west) {\thedocumenttype};
+    \node[anchor=south west, text=white, text width=0.7\paperwidth, align=left, font=\normalsize]
+      at ([xshift=22mm, yshift=24mm]current page.south west)
+      {\ifdefempty{\thelectureremail}{\thelecturer}
+         {\href{mailto:\thelectureremail}{\textcolor{white}{\thelecturer}}}%
+       \ifdefempty{\theaffiliation}{}{\\ \theaffiliation}\\[4pt]
+       {\color{UofGLightBlue}\ifdefempty{\thesession}{}{Session \thesession\ \textperiodcentered\ }\notesversion}};
+  \end{tikzpicture}
+  \end{titlepage}
+  \cleardoublepage}
+
+
+%----------------------------------------------------------------------
+% University of Glasgow palette (Brand Toolkit 2026)
+%----------------------------------------------------------------------
+\definecolor{UofGBlue}{HTML}{011451}        % primary
+\definecolor{UofGDarkPurple}{HTML}{4C2683}
+\definecolor{UofGDarkPink}{HTML}{A60367}
+\definecolor{UofGDarkGreen}{HTML}{405D18}
+\definecolor{UofGDarkBlue}{HTML}{005398}
+\definecolor{UofGDarkRed}{HTML}{7D2239}
+\definecolor{UofGLightPurple}{HTML}{A5A1CE}
+\definecolor{UofGLightPink}{HTML}{E98BAF}
+\definecolor{UofGLightGreen}{HTML}{81C071}
+\definecolor{UofGLightBlue}{HTML}{4DBBC6}
+\definecolor{UofGLightYellow}{HTML}{F2D25C}
+
+% Semantic aliases used throughout the notes
+\colorlet{accent}{UofGBlue}
+\colorlet{accentlink}{UofGDarkBlue}
+\colorlet{pitfall}{UofGDarkPink}
+\colorlet{practice}{UofGDarkGreen}
+
+%----------------------------------------------------------------------
+% Headings, links, captions
+%----------------------------------------------------------------------
+\addtokomafont{part}{\color{accent}}
+\addtokomafont{chapter}{\color{accent}}
+\addtokomafont{section}{\color{accent}}
+\addtokomafont{subsection}{\color{accent}}
+\addtokomafont{subsubsection}{\color{accent}}
+\addtokomafont{paragraph}{\color{accent}}
+\addtokomafont{captionlabel}{\color{accent}}
+\addtokomafont{chapterentry}{\color{accent}}
+\addtokomafont{partentry}{\color{accent}}
+
+\hypersetup{
+  linkcolor = accentlink,
+  citecolor = accentlink,
+  filecolor = accentlink,
+  urlcolor  = UofGDarkPink,
+}
+
+% Chapter heading: University Blue band across the top of the page, with a
+% Light Blue rule beneath it; white title text (brand rule: on University
+% Blue use white or Secondary Light text). The band is drawn relative to the
+% page, so it sits at the top edge whatever the text layout.
+\newlength{\uofg@band}
+\setlength{\uofg@band}{46mm}
+\DeclareDocumentCommand{\chapterstyleuofg}{}{%
+  \renewcommand*{\chapterformat}{%
+    \mbox{\scalebox{1.9}{\color{UofGLightBlue}\thechapter}\enskip\enskip}}%
+  \renewcommand{\chapterlinesformat}[3]{%
+    \uofg@keeptitle##3\interlinepenalty\@M\@@par\@nil% for the solutions file
+    \begin{tikzpicture}[remember picture, overlay]
+      \fill[UofGBlue] (current page.north west) rectangle
+        ([yshift=-\uofg@band]current page.north east);
+      \fill[UofGLightBlue] ([yshift=-\uofg@band]current page.north west) rectangle
+        ([yshift=-\uofg@band-1mm]current page.north east);
+      \Ifthispageodd
+        {\def\uofg@x{\dimexpr 1in+\hoffset+\oddsidemargin\relax}}
+        {\def\uofg@x{\dimexpr 1in+\hoffset+\evensidemargin-\marginparsep-\marginparwidth\relax}}%
+      \node[anchor=south west, inner sep=0pt, align=left,
+            text width=\textwidth+\marginparsep+\marginparwidth]
+        at ([xshift=\uofg@x, yshift=-\uofg@band+9mm]current page.north west)
+        {\color{white}\@hangfrom{##2}{##3}};
+    \end{tikzpicture}%
+  }%
+  \RedeclareSectionCommand[beforeskip=0pt,
+    afterskip=\dimexpr\uofg@band+12mm-1in-\voffset-\topmargin-\headheight-\headsep\relax]{chapter}%
+  \setlength{\mtocshift}{0pt}%
+}
+
+% Margin figures and tables: contents centred in the margin column
+% (as kaobook's definitions, with \centering added and without kaobook's
+% \FloatBarrier, which forced pending full-width figures out mid-paragraph).
+\RenewDocumentEnvironment{marginfigure}{o}{%
+  \marginskip{\kaomarginskipabove}%
+  \begin{lrbox}{\@sidenotes@marginfigurebox}%
+  \begin{minipage}{\marginparwidth}\centering
+    \captionsetup{type=figure}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \marginnote[#1]{\usebox{\@sidenotes@marginfigurebox}}%
+  \marginskip{\kaomarginskipbelow}%
+}
+\RenewDocumentEnvironment{margintable}{o}{%
+  \marginskip{\kaomarginskipabove}%
+  \begin{lrbox}{\@sidenotes@margintablebox}%
+  \begin{minipage}{\marginparwidth}\centering
+    \captionsetup{type=table}%
+}{%
+  \end{minipage}\end{lrbox}%
+  \marginnote[#1]{\usebox{\@sidenotes@margintablebox}}%
+  \marginskip{\kaomarginskipbelow}%
+}
+
+% Let TeX stretch interword spaces a little rather than run lines into the margin
+\setlength{\emergencystretch}{2.5em}
+
+%----------------------------------------------------------------------
+% Draft marking (footer on every page)
+%----------------------------------------------------------------------
+\AddToShipoutPictureFG{%
+  \AtPageLowerLeft{%
+    \makebox[\paperwidth][c]{%
+      \raisebox{8mm}{\footnotesize\sffamily\color{black!45}%
+        \uofg@footer\ \,\textperiodcentered\,
+        \notesversion\ \,\textperiodcentered\, \notesstatus}}}}
+\newcommand{\notesstatus}{not yet approved for distribution}
+
+%----------------------------------------------------------------------
+% Boxes
+%----------------------------------------------------------------------
+% Pages are not stretched to equal height: avoids gaping paragraph spacing
+% next to tall boxes and full-width figures.
+\raggedbottom
+
+% Short boxes are kept whole; worked examples and solutions may break.
+\tcbset{
+  uofg/base/.style={
+    enhanced, sharp corners,
+    boxrule=0pt, frame hidden,
+    left=7pt, right=7pt, top=5pt, bottom=5pt,
+    before skip=12pt, after skip=12pt,
+    fonttitle=\bfseries\small,
+    toptitle=1pt, bottomtitle=1pt,
+  },
+  uofg/sidebar/.style 2 args={
+    uofg/base,
+    colback=#2,
+    borderline west={2.5pt}{0pt}{#1},
+    colbacktitle=#2, coltitle=#1,
+    titlerule=0pt,
+  },
+}
+
+% Key result: a boxed, numbered equation students should know
+\newtcolorbox{keyresult}[1][]{%
+  uofg/sidebar={accent}{UofGBlue!5},
+  title={Key result\ifx\relax#1\relax\else: #1\fi},
+}
+
+% Worked example (numbered within chapter)
+% Label with \begin{workedexample}[label=we:...]{Title}; \cref gives "Worked example 3.1".
+\newtcolorbox[auto counter, number within=chapter,
+  crefname={worked example}{worked examples}]{workedexample}[2][]{%
+  uofg/base, breakable,
+  colback=UofGLightBlue!9,
+  colbacktitle=UofGBlue, coltitle=white,
+  borderline north={0pt}{0pt}{UofGBlue},
+  title={Worked example \thetcbcounter\enskip\textperiodcentered\enskip #2},
+  subtitle style={colback=UofGLightBlue!25, coltext=UofGBlue, fontupper=\small\bfseries, boxrule=0pt, frame hidden},
+  #1,
+}
+\newcommand{\solutionpart}{\tcbsubtitle{Solution}}
+
+% Common pitfall
+\newtcolorbox{pitfall}[1][]{%
+  uofg/sidebar={pitfall}{UofGLightPink!14},
+  title={Common pitfall\ifx\relax#1\relax\else: #1\fi},
+}
+
+% In practice: airborne / industrial context
+\newtcolorbox{inpractice}[1][]{%
+  uofg/sidebar={practice}{UofGLightGreen!14},
+  title={In practice\ifx\relax#1\relax\else: #1\fi},
+}
+
+% Learning outcomes at the start of a chapter
+\NewEnviron{outcomes}{%
+  \begin{tcolorbox}[uofg/sidebar={accent}{white},
+    title={By the end of this chapter you should be able to}]
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1pt]
+      \BODY
+    \end{itemize}
+  \end{tcolorbox}}
+
+% Chapter summary
+\NewEnviron{chaptersummary}{%
+  \begin{tcolorbox}[uofg/sidebar={accent}{UofGBlue!5}, title={Key points}, breakable]
+    \raggedright
+    \begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=1pt]
+      \BODY
+    \end{itemize}
+  \end{tcolorbox}}
+
+%----------------------------------------------------------------------
+% Citations: \sidecite[offset][postnote]{keys} prints the reference in the
+% margin and nothing in the running text:
+%     Stimson (1998)          <- bold, linked to the bibliography
+%     Introduction to Airborne Radar
+%     p. 138                  <- postnote, if given
+% Use \parencite inside captions, other margin notes and boxes (a margin
+% note issued inside a tcolorbox is displaced sideways).
+%----------------------------------------------------------------------
+\DeclareCiteCommand{\uofg@margincite}
+  {}%
+  {\bibhyperref{\mkbibbold{\printnames{labelname}\addspace\mkbibparens{\printfield{year}}}}%
+   \newline\mkbibemph{\printfield[noformat]{title}}}%
+  {\\[3pt]}%
+  {\iffieldundef{postnote}{}{\newline\printfield{postnote}}}
+\RenewDocumentCommand{\sidecite}{o o o m}{%
+  \marginnote[\IfNoValueOrEmptyTF{#1}{0pt}{#1}]{\footnotesize\raggedright
+    \IfNoValueOrEmptyTF{#2}{\uofg@margincite{#4}}{%
+      \IfNoValueTF{#3}{\uofg@margincite[#2]{#4}}{\uofg@margincite[#2][#3]{#4}}}}}
+
+%----------------------------------------------------------------------
+% Margin material
+%----------------------------------------------------------------------
+\newcommand{\marginhead}[1]{{\color{accent}\textbf{\textsc{#1}}}\\}
+
+% Historical aside
+\newcommand{\historynote}[2][0pt]{%
+  \marginnote[#1]{\marginhead{History}#2}}
+
+% Definition or reminder in the margin
+\newcommand{\marginterm}[3][0pt]{%
+  \marginnote[#1]{\marginhead{#2}#3}}
+
+% Quick self-check question; the answer is printed upside down
+\newcommand{\quickcheck}[3][0pt]{%
+  \marginnote[#1]{\marginhead{Quick check}#2\\[3pt]
+    \rotatebox[origin=c]{180}{\parbox{\marginparwidth}{\raggedright\footnotesize\itshape\color{black!70}#3}}}}
+
+%----------------------------------------------------------------------
+% Problems and solutions
+%----------------------------------------------------------------------
+\newcounter{problem}[chapter]
+\renewcommand{\theproblem}{\thechapter.\arabic{problem}}
+\crefname{problem}{problem}{problems}
+\Crefname{problem}{Problem}{Problems}
+
+% Difficulty shown as filled dots out of three
+\newcommand{\difficulty}[1]{%
+  \begin{tikzpicture}[baseline=-0.6ex, x=1.05ex]
+    \foreach \i in {1,2,3} {
+      \ifnum\i>#1\relax
+        \draw[accent, line width=0.4pt] (\i,0) circle (0.32ex);
+      \else
+        \fill[accent] (\i,0) circle (0.36ex);
+      \fi }
+  \end{tikzpicture}}
+
+% Each problem is printed in the notes and also copied, with the solution
+% that follows it, to \jobname.sol (main.sol). solutions.tex reads that
+% file to make the standalone tutor solutions; solutions are never printed in
+% the notes themselves. Short answers go by hand in appendices/answers/chNN.tex.
+%   \begin{problem}[difficulty 1-3]\label{p:...} ... \end{problem}
+%   \begin{solution} ... \end{solution}
+\newwrite\uofg@solfile
+\newif\ifuofg@solopen
+\def\uofg@solchapter{}
+\def\uofg@chaptertitle{}
+% KOMA passes the title as "\interlinepenalty\@M <title>\@@par"; keep <title>
+\long\def\uofg@keeptitle#1\interlinepenalty\@M#2\@@par#3\@nil{%
+  \gdef\uofg@chaptertitle{#1#2}}
+\newcommand{\uofg@writesol}[1]{%
+  \ifuofg@solopen\else
+    \immediate\openout\uofg@solfile=\jobname.sol\relax
+    \global\uofg@solopentrue
+  \fi
+  \immediate\write\uofg@solfile{#1}}
+\AtEndDocument{\ifuofg@solopen\immediate\closeout\uofg@solfile\fi}
+
+\NewEnviron{problem}[1][1]{%
+  \par\addvspace{8pt}\refstepcounter{problem}%
+  \noindent{\color{accent}\textbf{P\theproblem}}\enskip\difficulty{#1}\enskip
+  \BODY\par
+  \edef\uofg@tmp{\thechapter}%
+  \ifx\uofg@solchapter\uofg@tmp\else
+    \global\let\uofg@solchapter\uofg@tmp
+    \uofg@writesol{\noexpand\solchapter{\thechapter}%
+      {\unexpanded\expandafter{\uofg@chaptertitle}}}%
+  \fi
+  \uofg@writesol{\noexpand\solproblem{\theproblem}{#1}%
+    {\unexpanded\expandafter{\BODY}}}}
+
+\NewEnviron{solution}{%
+  \uofg@writesol{\noexpand\solsolution{\unexpanded\expandafter{\BODY}}}}
+
+% Commands written to \jobname.sol above, and typeset by solutions.tex.
+\newcommand{\solchapter}[2]{%
+  \section*{\color{accent}Chapter #1\enskip\textperiodcentered\enskip #2}}
+\def\uofg@getlabel#1\label#2#3\@nil{\def\uofg@solkey{#2}}
+\newcommand{\solproblem}[3]{%
+  \uofg@getlabel#3\label{}\@nil
+  \begin{tcolorbox}[uofg/sidebar={accent}{UofGBlue!5}, breakable,
+      title={P#1\enskip\difficulty{#2}%
+        \ifx\uofg@solkey\@empty\else
+          \hfill\mdseries\footnotesize notes, p.~\pageref{\uofg@solkey}\fi}]
+    \RenewDocumentCommand{\label}{o m}{}% labels belong to the notes
+    #3
+  \end{tcolorbox}}
+\newcommand{\solsolution}[1]{%
+  \par\noindent{\color{accent}\bfseries Solution.}\enskip #1\par
+  \addvspace{14pt}}
+
+% Short answers in the answers appendix: \item[P\ref{p:...}] answer.
+\newenvironment{answerlist}
+  {\begin{description}[style=nextline, leftmargin=3.2em,
+     font=\normalfont\bfseries\color{UofGBlue}]}
+  {\end{description}}
+
+%----------------------------------------------------------------------
+% Draft and editorial markers
+%----------------------------------------------------------------------
+% \checkref{...}: a statement or page number still to be verified
+\newcommand{\checkref}[1]{%
+  {\color{UofGDarkPink}\sffamily\footnotesize[check: #1]}}
+
+\endinput

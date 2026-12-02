@@ -1,0 +1,21 @@
+%% notation.sty -- symbols used throughout the notes.
+%% Define each symbol once here and use the command in the text, e.g. $\fc$:
+%% change it here and it changes everywhere. Add new ones by copying a line.
+%% Convention: descriptive subscripts upright (f_c with an upright c);
+%% e, j and d upright.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notation}[2026/11/30 notation]
+
+%---------------------------------------------------------------- general maths
+\newcommand{\e}{\mathrm{e}}                 % Euler's number
+\renewcommand{\j}{\mathrm{j}}               % imaginary unit (engineering)
+\newcommand{\dd}{\mathop{}\!\mathrm{d}}     % differential: \dd t
+\newcommand{\vect}[1]{\underline{#1}}       % vector
+\newcommand{\mat}[1]{\mathbf{#1}}           % matrix
+\newcommand{\E}{\mathbb{E}}                 % expectation
+
+%---------------------------------------------------------------- chapter 1
+\newcommand{\tc}{\tau}                      % time constant
+\newcommand{\fc}{f_{\mathrm{c}}}            % cut-off frequency
+
+\endinput

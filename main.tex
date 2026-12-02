@@ -1,0 +1,40 @@
+%% Lecture notes -- University of Glasgow template (kaobook).
+%% Course details (code, title, lecturer, references, symbols): tex/course.sty.
+%% Every command, with examples: chapters/01-example.tex and README.md.
+%% Compiling this file also writes main.sol, from which solutions.tex makes the
+%% tutor solutions to the end-of-chapter problems.
+\documentclass[
+  a4paper,
+  fontsize=10pt,
+  twoside=true,
+  numbers=noenddot,
+  fontmethod=tex,       % newpx (Palatino) fonts; compile with pdfLaTeX
+]{kaobook}
+
+\usepackage{course}     % course details, style and symbols (tex/course.sty)
+
+% Faster compiles while editing: uncomment and list the chapter(s) you are
+% working on, separated by commas. Comment out again for the final PDF.
+%\includeonly{chapters/01-example}
+
+\begin{document}
+
+\frontmatter
+\uofgtitlepage
+\setchapterstyle{plain}
+\tableofcontents
+
+\mainmatter
+\chapterstyleuofg       % University Blue band at the top of each chapter
+
+% \part{...} is optional, for grouping chapters
+\include{chapters/01-example}
+
+\appendix
+\include{appendices/answers}
+
+\backmatter
+\setchapterstyle{plain}
+\printbibliography[heading=bibintoc, title={References}]
+
+\end{document}
