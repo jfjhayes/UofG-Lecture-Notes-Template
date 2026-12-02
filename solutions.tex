@@ -25,6 +25,9 @@
 \makeatletter
 \typeout{(main.tex)}\@addtofilelist{main.tex}
 \typeout{(\notesdir main.aux)}\@addtofilelist{\notesdir main.aux}
+\IfFileExists{\notesdir main.sol}
+  {\typeout{(\notesdir main.sol)}\@addtofilelist{\notesdir main.sol}}
+  {\typeout{No file \notesdir main.sol.}}% latexmk reads this and compiles main.tex
 \makeatother
 \externaldocument{\notesdir main}[main.pdf]   % links open the notes, next to this PDF
 
@@ -46,8 +49,8 @@ the notes and link to \texttt{main.pdf}.
 
 \IfFileExists{\notesdir main.sol}
   {\input{\notesdir main.sol}}
-  {\PackageError{solutions}{main.sol not found}
-     {Compile main.tex first (see the top of this file).}}
+  {\PackageWarning{solutions}{main.sol not found. Compile main.tex first}%
+   \par\textbf{main.sol not found: compile main.tex, then this file again.}\par}
 
 \printbibliography[heading=bibintoc, title={References}]
 
