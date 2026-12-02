@@ -1,75 +1,82 @@
-# University of Glasgow lecture-notes template
+# UofG Lecture Notes Template
 
-Lecture notes in the [kaobook](https://github.com/fmarotta/kaobook) layout (wide
-margin for notes, references and small figures) with University of Glasgow brand
-colours. It produces two PDFs from the same source:
+A LaTeX template for course notes following UofG branding, built on
+[kaobook](https://github.com/fmarotta/kaobook). `main.tex` builds the notes and
+`solutions.tex` builds the tutor solutions to the end-of-chapter problems.
 
-| Compile | To get |
-|---|---|
-| `main.tex` | The notes |
-| `solutions.tex` | Tutor solutions to the end-of-chapter problems, taken from the notes |
+<p>
+  <img src="docs/title-page.png" width="45%" alt="Title page">
+  <img src="docs/example-page.png" width="45%" alt="A page from the ENG4185 radar notes">
+</p>
 
-## Starting a new course
+*From the ENG4185 Radar & Electro-Optic Systems notes.*
 
-1. On Overleaf: New Project → Upload Project → this zip. Menu → Settings: **Compiler
-   pdfLaTeX**, Main document `main.tex`. Recompile.
-2. Edit **`tex/course.sty`**: course code and title, lecturer, session, `.bib` files.
-3. Replace `chapters/01-example.tex` with your own chapters (copy it as a starting
-   point: it uses every command once, with comments) and list them in `main.tex`
-   with `\include{chapters/...}`.
-4. Put symbols in `tex/notation.sty`, references in `bib/`, photographs and plots
-   in `figures/photos/` and `figures/generated/`, and short answers in
-   `appendices/answers.tex`.
+## Building
 
-You should not need to edit `tex/uofgnotes.sty` (the style), `solutions.tex`,
-`latexmkrc` or the kaobook files `tex/kao*`.
+Needs pdfLaTeX, biber and a recent TeX distribution (TeX Live 2025 or later).
 
-**Tutor solutions:** Menu → Main document → `solutions.tex`, Recompile, then switch
-back to `main.tex`. If it says `main.sol not found`, compile `main.tex` once first.
+On Overleaf, upload the project, set the compiler to pdfLaTeX and the main document
+to `main.tex`. For the solutions, switch the main document to `solutions.tex`.
 
-**Faster compiles:** uncomment `\includeonly{...}` near the top of `main.tex` and name
-the chapters you are working on.
+Locally:
 
-## Files
+```
+latexmk -pdf main.tex
+latexmk -pdf solutions.tex
+```
 
-| Path | Contents |
-|---|---|
-| `main.tex` | The notes: title page, contents, chapters, answers, references |
-| `solutions.tex` | Tutor solutions (never needs editing) |
-| `tex/course.sty` | **Everything specific to the course** |
-| `tex/notation.sty` | Symbol commands, e.g. `\fc` for f<sub>c</sub> |
-| `tex/uofgnotes.sty` | The style: colours, title page, boxes, margin notes, problems |
-| `tex/kao*`, `tex/kaobook.cls` | kaobook class (LPPL), patched to compile with LaTeX 2025 and later |
-| `chapters/`, `appendices/`, `bib/`, `figures/` | Content |
-| `latexmkrc` | Tells LaTeX where `tex/` is; compiles the notes before the solutions |
+## MWE
 
-## Commands
+Set the course details in `tex/course.sty`:
 
-| Command | Gives |
-|---|---|
-| `\begin{keyresult}[subtitle] … \end{keyresult}` | Blue box for a result students should know |
-| `\begin{workedexample}[label=we:…]{Title} … \solutionpart … \end{workedexample}` | Numbered worked example |
-| `\begin{pitfall}[subtitle]`, `\begin{inpractice}[subtitle]` | Pink "Common pitfall", green "In practice" boxes |
-| `\begin{outcomes} \item … \end{outcomes}` | "By the end of this chapter you should be able to" |
-| `\begin{chaptersummary} \item … \end{chaptersummary}` | "Key points" |
-| `\historynote{…}`, `\marginterm{Heading}{…}` | History note, definition, in the margin |
-| `\quickcheck{question}{answer}` | Margin question, answer upside down |
-| `\sidecite{key}`, `\sidecite[][p.~5]{key}` | Reference in the margin, with a page |
-| `\parencite[p.~5]{key}`, `\textcite{key}` | (Author year, p. 5), Author (year) in the text |
-| `\begin{marginfigure} … \end{marginfigure}` | Figure in the margin (`figure`: main text) |
-| `\begin{problem}[1–3]\label{p:…} … \end{problem}` then `\begin{solution} … \end{solution}` | End-of-chapter problem; the solution goes only into the tutor solutions |
-| `\begin{answerlist} \item[P\ref{p:…}] … \end{answerlist}` | Short answers (appendix) |
-| `\checkref{…}` | Pink [check: …] marker for anything still to verify |
-| `\cref{fig:…}` | "Figure 1.2" (also equations, tables, sections, worked examples, problems) |
+```latex
+\coursecode{ENG1234}
+\coursetitle{Course 1}
+\lecturer[firstname.lastname@glasgow.ac.uk]{Firstname Lastname}
+\addbibresource{bib/references.bib}
+```
 
-Every margin command takes an optional vertical shift first, e.g. `\historynote[-1cm]{…}`
-to move it up when two margin items collide. Inside boxes, captions and margin notes,
-cite with `\parencite` rather than `\sidecite`. Margin figures are safest straight
-after a `\section` heading.
+Write a chapter, e.g. `chapters/01-intro.tex`:
 
-The footer reads *Draft of (date) · not yet approved for distribution*; both parts are
-set in `tex/course.sty`. Units use siunitx: `\SI{10}{kHz}`, `\num{3e8}`, `\ang{3}`.
+```latex
+\chapter{Introduction}\label{ch:intro}
 
-Brand colours, for diagrams: `UofGBlue` (primary), `UofGDarkBlue`, `UofGDarkPink`,
-`UofGDarkGreen`, `UofGDarkPurple`, `UofGDarkRed`, and `UofGLightBlue`, `UofGLightPink`,
-`UofGLightGreen`, `UofGLightPurple`, `UofGLightYellow`.
+It was the best of times it was the worst of times \sidecite{key}.
+
+\begin{keyresult}
+  $e = mc^2$
+\end{keyresult}
+
+\begin{problem}[1]\label{p:intro-1}
+  How much energy is in a \SI{40}{g} biscuit? Should you eat it?
+\end{problem}
+\begin{solution}
+  About \SI{3.6e15}{J}. Yes.
+\end{solution}
+```
+
+and include it in `main.tex` with `\include{chapters/01-intro}`. The solution only
+appears in the solutions PDF.
+
+`chapters/01-example.tex` uses every command in the template, with comments.
+
+## Acknowledgement
+
+Built on kaobook v0.9.8 by Federico Marotta (https://github.com/fmarotta/kaobook),
+which is based on Ken Arroyo Ohori's doctoral thesis and the Tufte-LaTeX class and
+was adapted for LaTeX Templates by Vel. kaobook is distributed under the LaTeX
+Project Public License 1.3c (`tex/LICENSE-kaobook-LPPL.txt`).
+
+`tex/kaobook.cls`, `tex/kao.sty` and `tex/kaorefs.sty` have been modified to compile
+with LaTeX 2025 and later.  Originals are available from the kaobook repository.
+
+## Licence
+
+MIT (see `LICENSE`), except the kaobook files, which stay under the LPPL. The
+University of Glasgow logo is included for use by UofG staff under the University's
+brand guidelines and isn't covered by either licence.
+
+## Author
+
+James Hayes, James Watt School of Engineering, University of Glasgow
+(j.hayes.1@research.gla.ac.uk).

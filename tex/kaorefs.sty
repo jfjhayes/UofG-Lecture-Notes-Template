@@ -1,7 +1,10 @@
-% MODIFIED for the ENG4185 notes (November 2026): every '\let\oldX\X' that saves a
-% command before redefining it is now '\DeclareCommandCopy\oldX\X'. With LaTeX 2025
-% and later, \let does not copy commands such as \caption correctly and the
-% redefined command calls itself until TeX runs out of memory.
+% MODIFIED for the University of Glasgow lecture-notes template (November 2026):
+% every '\let\oldX\X' that saves a command before redefining it is now
+% '\DeclareCommandCopy\oldX\X'. With LaTeX 2025 and later, \let does not copy
+% commands such as \caption correctly and the redefined command calls itself
+% until TeX runs out of memory.
+% Unmodified original: kaobook v0.9.8, https://github.com/fmarotta/kaobook.
+% Licence: LPPL 1.3c (see LICENSE-kaobook-LPPL.txt in this folder).
 \ProvidesPackage{kaorefs}
 
 %----------------------------------------------------------------------------------------

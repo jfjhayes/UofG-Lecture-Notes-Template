@@ -1,11 +1,7 @@
-%% Tutor solutions to the end-of-chapter problems. Not for students.
-%% You never need to edit this file: the problems and solutions are written in
-%% the chapters, and main.tex copies them to main.sol when it compiles.
-%% This file reads main.sol, and main.aux for the page and equation numbers.
-%%   Overleaf: Menu > Main document > solutions.tex, then Recompile. latexmkrc
-%%             compiles main.tex first if it needs to. Switch back afterwards.
-%%   Locally:  compile main.tex first (see README.md).
-\RequirePackage{xr-hyper}   % must precede hyperref, which kaobook loads
+%% Tutor solutions to end end-of-chapter problems. This file should not need to be edited
+%% as everything generates from main.tex. See README.md for details. 
+
+\RequirePackage{xr-hyper}   % must precede hyperref
 \documentclass[
   a4paper,
   fontsize=10pt,
@@ -15,8 +11,8 @@
 ]{kaobook}
 
 \usepackage{course}         % course details, style and symbols (tex/course.sty)
-% Captions stored in main.aux are expanded when xr reads them, so siunitx unit
-% macros used in captions need a meaning outside \SI here.
+
+% Captions stored in main.aux are expanded when xr reads them
 \providecommand{\micro}{\textmu}
 \providecommand{\percent}{\%}
 \providecommand{\degree}{\textdegree}
@@ -24,9 +20,7 @@
 \providecommand{\kilo}{k}
 \providecommand{\metre}{m}
 \providecommand{\second}{s}
-% Where the notes' compiled files are: build/ for the local Tectonic build, the
-% project folder on Overleaf. The \typeout lines tell latexmkrc (and so
-% Overleaf) that this file depends on main.tex, so it compiles the notes first.
+
 \IfFileExists{build/main.sol}{\def\notesdir{build/}}{\def\notesdir{}}
 \makeatletter
 \typeout{(main.tex)}\@addtofilelist{main.tex}

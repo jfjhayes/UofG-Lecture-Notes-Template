@@ -1,14 +1,9 @@
-%% course.sty -- everything specific to this course. main.tex and solutions.tex
-%% both load it. The style itself (boxes, margin notes, colours) is uofgnotes.sty,
-%% which is the same for every course: you should not need to edit it.
+%% Course details (code, title, lecturer, references, symbols) go in here. 
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{course}[2026/11/30 course settings]
 
 \RequirePackage{uofgnotes}
 
-%---------------------------------------------------------------- course details
-% Used on the title page, in the footer of every page, in the PDF's properties
-% and on the tutor solutions.
 \coursecode{ENG1234}
 % [one-line version for the footer and PDF]{version for the title page, \\ = line break}
 \coursetitle[Example Course 4]{Example\\ Course 4}
@@ -18,16 +13,14 @@
 \affiliation{Research group\\ James Watt School of Engineering, University of Glasgow}
 % \footertext{...}   % optional: footer text in place of code and one-line title
 
-% Second part of the footer. Change or empty it when the notes are approved.
+% Second part of the footer
 \renewcommand{\notesstatus}{not yet approved for distribution}
 % First part of the footer ("Draft of <today's date>"); e.g. for a release:
 % \renewcommand{\notesversion}{Version 1.0, September 2026}
 
-%---------------------------------------------------------------- bibliography
-% One or more .bib files; a file per chapter works well for long notes.
+% Can include as many bib files as necessary
 \addbibresource{bib/references.bib}
 
-%---------------------------------------------------------------- symbols
 \RequirePackage{notation}   % tex/notation.sty
 
 \endinput
