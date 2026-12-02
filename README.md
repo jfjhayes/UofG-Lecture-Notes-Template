@@ -9,7 +9,7 @@ A LaTeX template for course notes following UofG branding, built on
   <img src="docs/example-page.png" width="45%" alt="A page from the ENG4185 radar notes">
 </p>
 
-*From the ENG4185 Radar & Electro-Optic Systems notes.*
+*From ENG4185/5072 Radar & Electro-Optic Systems 4/M notes.*
 
 ## Building
 
@@ -74,7 +74,7 @@ with LaTeX 2025 and later.  Originals are available from the kaobook repository.
 
 MIT (see `LICENSE`), except the kaobook files, which stay under the LPPL. The
 University of Glasgow logo is included for use by UofG staff under the University's
-brand guidelines and isn't covered by either licence.
+brand guidelines and is not covered by either licence.
 
 ## Author
 
