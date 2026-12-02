@@ -13,7 +13,7 @@ A LaTeX template for course notes following UofG branding, built on
 
 ## Building
 
-Needs pdfLaTeX and BibTeX. Tested with TeX Live 2025.
+Needs pdfLaTeX and BibTeX. Tested with TeX Live 2025 and 2026.
 
 On Overleaf, upload the project, set the compiler to pdfLaTeX and the main document
 to `main.tex`. For the solutions, switch the main document to `solutions.tex`.
