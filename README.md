@@ -11,12 +11,13 @@ A LaTeX template for course notes following UofG branding, built on
 
 *From ENG4185/5072 Radar & Electro-Optic Systems 4/M notes.*
 
-## Building
+## To Build
 
-Needs pdfLaTeX and BibTeX. Tested with TeX Live 2025 and 2026.
+Requires pdfLaTeX and BibTeX. Tested with TeX Live 2025 (local) and 2026 (Overleaf).
 
 On Overleaf, upload the project, set the compiler to pdfLaTeX and the main document
-to `main.tex`. For the solutions, switch the main document to `solutions.tex`.
+to `main.tex`. For the solutions, switch the main document to `solutions.tex`. This should
+work just by recompiling with the desired `.tex` file open and viewed.
 
 Locally:
 
@@ -55,10 +56,10 @@ It was the best of times it was the worst of times \sidecite{shannon1948}.
 \end{solution}
 ```
 
-and include it in `main.tex` with `\include{chapters/01-intro}`. The solution only
-appears in the solutions PDF.
+and include it in `main.tex` with `\include{chapters/01-intro}`. Solutions do
+not build until selected as the target.
 
-`chapters/01-example.tex` uses every command in the template, with comments.
+`chapters/01-example.tex` demonstrates each of the commands. 
 
 ## Acknowledgement
 
@@ -72,8 +73,8 @@ with LaTeX 2025 and later.  Originals are available from the kaobook repository.
 
 ## Licence
 
-MIT (see `LICENSE`), except the kaobook files, which stay under the LPPL. The
-University of Glasgow logo is included for use by UofG staff under the University's
+MIT (see `LICENSE`), except the kaobook files, which remain under the LPPL. The
+University of Glasgow logo is included for use by UofG staff under the UofG
 brand guidelines and is not covered by either licence.
 
 ## Author
